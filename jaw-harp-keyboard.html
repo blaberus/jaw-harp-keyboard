@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Клавиатура варгана</title>
+<meta name="claude:search" content="A jaw harp (Jew’s harp, vargan) keyboard. It shows how the harmonics of a jaw harp correspond to notes and frequencies. Two modes: a major scale built from harmonics 8–16 and a scrollable row of harmonics 1–32 with lesson numbers. Press a key to hear a simulated jaw harp drone with a resonance. Russian and English.">
+<style>
+/* ---- Theme tokens & safe-area ---- */
+:root {
+  --bg: #f4f1ea;
+  --fg: #222;
+  --wk: #fff;
+  --wk-m: #eaf0ff;
+  --wk-a: #d9e6ff;
+  --bk: #222;
+  --bk-a: #4a6fd0;
+  --bd: #999;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1b1f;
+    --fg: #eee;
+    --wk: #e9e6df;
+    --wk-m: #d3dcef;
+    --wk-a: #9db8f5;
+    --bk: #0c0c0e;
+    --bk-a: #4a6fd0;
+    --bd: #555;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1b1f;
+  --fg: #eee;
+  --wk: #e9e6df;
+  --wk-m: #d3dcef;
+  --wk-a: #9db8f5;
+  --bk: #0c0c0e;
+  --bk-a: #4a6fd0;
+  --bd: #555;
+}
+
+/* ---- Base layout ---- */
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body {
+  padding: 16px;
+  max-width: 500px;
+  margin: 0;
+  box-sizing: border-box;
+}
+h1 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+
+/* ---- Header & language switcher ---- */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.lang {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.lang button {
+  padding: 4px 9px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang button.sel {
+  background: var(--bk-a);
+  border-color: var(--bk-a);
+  color: #fff;
+}
+
+/* ---- Fundamental controls ---- */
+.ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.ctl select,
+.ctl input[type=number] {
+  padding: 6px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+}
+.ctl input[type=number] {
+  width: 80px;
+}
+#fdesc {
+  width: 100%;
+  opacity: .8;
+}
+#fbtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--bd);
+  background: transparent;
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+#fbtn::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 8px;
+  border-left: 11px solid var(--fg);
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+#fbtn.on {
+  background: var(--bk-a);
+}
+
+/* ---- Mode toggle & drone checkbox ---- */
+.tg {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.tg button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+  cursor: pointer;
+}
+.tg button.sel {
+  background: var(--bk-a);
+  border-color: var(--bk-a);
+  color: #fff;
+}
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* ---- Notes keyboard ---- */
+#kb {
+  position: relative;
+  width: 100%;
+  height: min(240px, 55vw);
+  min-height: 180px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.w, .b {
+  position: absolute;
+  top: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 5px;
+  box-sizing: border-box;
+}
+.w {
+  height: 100%;
+  background: var(--wk);
+  border: 1px solid var(--bd);
+  border-radius: 0 0 6px 6px;
+  color: #222;
+}
+.w.mk {
+  background: var(--wk-m);
+}
+.w.on {
+  background: var(--wk-a);
+}
+.b {
+  height: 60%;
+  background: var(--bk);
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  color: #ccc;
+}
+.b.on {
+  background: var(--bk-a);
+}
+.w em, .b em {
+  font-style: normal;
+  font-size: clamp(9px, 2.4vw, 13px);
+}
+.b em {
+  font-size: clamp(8px, 2vw, 11px);
+}
+.mk i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bk-a);
+  color: #fff;
+  font: normal 700 12px/22px system-ui, sans-serif;
+  text-align: center;
+}
+.h {
+  font-size: clamp(9px, 2.4vw, 13px);
+  font-weight: 600;
+}
+.x {
+  font-size: clamp(13px, 3.6vw, 18px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- Harmonics row ---- */
+#orow {
+  display: flex;
+  gap: 4px;
+  height: min(240px, 55vw);
+  min-height: 180px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.o {
+  flex: 0 0 calc((100% - 32px) / 9);
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--wk);
+  color: #222;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 5px;
+  cursor: pointer;
+}
+.o b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bk-a);
+  color: #fff;
+  font: normal 700 12px/22px system-ui, sans-serif;
+}
+.o em {
+  font-style: normal;
+  font-size: clamp(9px, 2.4vw, 13px);
+}
+.o.on {
+  background: var(--wk-a);
+}
+.o.oc {
+  border-left: 3px solid var(--bk-a);
+}
+
+/* ---- Status & hints ---- */
+#ninfo, #info {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 2.8em;
+  white-space: pre-line;
+}
+#hint {
+  display: grid;
+  margin: 0;
+}
+#hint span {
+  grid-area: 1/1;
+  white-space: pre-line;
+}
+#hint a {
+  color: var(--bk-a);
+}
+
+/* ---- Utilities & responsive ---- */
+.is-hidden {
+  display: none;
+}
+.is-invis {
+  visibility: hidden;
+}
+@media (max-height: 520px) {
+  #kb, #orow {
+    height: 170px;
+    min-height: 140px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 id="ttl"></h1>
+  <div class="lang"><button id="lru">RU</button><button id="len">EN</button></div>
+</div>
+<div class="ctl">
+  <label><span id="t_fund"></span> <select id="fnote"></select></label>
+  <label><input id="fund" type="number" step="0.01" min="40" max="200" value="98"> <span id="t_hz"></span></label>
+  <button id="fbtn"></button>
+  <div id="fdesc"></div>
+</div>
+<div class="tg"><button id="mn" class="sel"></button><button id="mo"></button></div>
+<label class="chk"><input type="checkbox" id="nodrone"> <span id="t_nd"></span></label>
+<div id="notes">
+  <div id="kb"></div>
+  <div id="ninfo"></div>
+</div>
+<div id="over" class="is-hidden">
+  <div id="orow"></div>
+  <div id="info"></div>
+</div>
+<div id="hint"><span id="h1"></span><span id="h2"></span></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---- Constants & configuration ---- */
+  const YT_PLAYLIST_URL = "https://youtube.com/playlist?list=PLvCoqmSlNJVqqKYldDpgp_NtMvSWzs2ct&amp;si=jIXFOMJlie2KulSb";
+  const LANG_STORAGE_KEY = "vargan-lang";
+
+  const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  const BLACK_PITCH_CLASSES = new Set([1, 3, 6, 8, 10]);
+  const SCALE = [[0, 8], [2, 9], [4, 10], [5, 11], [7, 12], [9, 13], [11, 15], [12, 16]];
+
+  const LESSON_BY_HARMONIC = {
+    8: 1, 9: 2, 10: 3, 11: 4, 12: 5, 13: 6, 15: 7,
+    16: 21, 18: 22, 20: 23, 22: 24, 24: 25, 26: 26, 30: 27, 32: 31
+  };
+  const CLOSED_GLOTTIS_LESSONS = new Set([2, 4, 6, 7, 22, 24, 26, 27]);
+  const OCTAVE_HARMONICS = new Set([1, 2, 4, 8, 16, 32]);
+
+  const FUND_MIN_MIDI = 31;
+  const FUND_MAX_MIDI = 55;
+  const FUND_MIN_HZ = 40;
+  const FUND_MAX_HZ = 200;
+  const DEFAULT_FUND_HZ = 98;
+  const HARMONICS_COUNT = 32;
+
+  const AUDIO = {
+    note: { q: 9, gain: 3.2, glide: true },
+    harmonic: { q: 14, gain: 4.2, glide: false },
+    droneCutoffHz: 320,
+    droneGain: 0.25,
+    glideRatio: 1.03,
+    glideSeconds: 0.06,
+    attackSeconds: 0.005,
+    decaySeconds: 2.2,
+    releaseSeconds: 0.15,
+    touchDelayMs: 90,
+    shortTapMs: 60
+  };
+
+  /* ---- DOM references & state ---- */
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  const dom = {
+    ttl: byId("ttl"),
+    lru: byId("lru"),
+    len: byId("len"),
+    tFund: byId("t_fund"),
+    fnote: byId("fnote"),
+    fund: byId("fund"),
+    tHz: byId("t_hz"),
+    fbtn: byId("fbtn"),
+    fdesc: byId("fdesc"),
+    mn: byId("mn"),
+    mo: byId("mo"),
+    nodrone: byId("nodrone"),
+    tNd: byId("t_nd"),
+    notes: byId("notes"),
+    kb: byId("kb"),
+    ninfo: byId("ninfo"),
+    over: byId("over"),
+    orow: byId("orow"),
+    info: byId("info"),
+    h1: byId("h1"),
+    h2: byId("h2")
+  };
+
+  const state = {
+    fund: DEFAULT_FUND_HZ,
+    isHarmonicsMode: false,
+    lang: "ru"
+  };
+
+  const harmonicKeys = [];
+
+  /* ---- Localization ---- */
+  function ytLink(label) {
+    return `<a href='${YT_PLAYLIST_URL}' target='_blank' rel='noopener noreferrer'>${label}</a>`;
+  }
+
+  function formatNumber(value, decimals) {
+    const k = Math.pow(10, decimals);
+    const rounded = String(Math.round(value * k) / k);
+    return state.lang === "ru" ? rounded.replace(".", ",") : rounded;
+  }
+
+  function centsUnit(absCents) {
+    return I18N[state.lang].centsUnit(absCents);
+  }
+
+  function formatCents(absCents) {
+    return `${absCents} ${centsUnit(absCents)}`;
+  }
+
+  function formatSignedCents(cents) {
+    const absCents = Math.abs(cents);
+    const sign = cents > 0 ? "+" : cents < 0 ? "−" : "±";
+    return `${sign}${absCents} ${centsUnit(absCents)}`;
+  }
+
+  const I18N = {
+    ru: {
+      title: "Клавиатура варгана",
+      notes: "Ноты",
+      over: "Обертоны",
+      fund: "Основной тон:",
+      hz: "Гц",
+      play: "Проиграть основной тон",
+      nd: "Без бурдона",
+      press: "Нажмите на клавишу",
+      nearest: "Ближайшая нота: ",
+      centsUnit(a) {
+        if (a % 10 === 1 && a % 100 !== 11) return "цент";
+        if (a % 10 >= 2 && a % 10 <= 4 && (a % 100 < 10 || a % 100 >= 20)) return "цента";
+        return "центов";
+      },
+      h1() {
+        return `Мажорная гамма от ноты 8-й гармоники. Крупная цифра это номер обертона из ${ytLink("уроков Ирины Богатырёвой")},\nпод ней номер гармоники:\n~ означает «примерно»,\n? означает заметное расхождение (больше 25 центов),\n× над цифрой означает закрытую голосовую щель.`;
+      },
+      h2() {
+        return `Гармоники 1–32 основного тона. Ряд листается пальцем в обе стороны: слева основной тон (1), по умолчанию показаны 8–16. Жирная линия слева начинает новую октаву. Крупная цифра это номер обертона из ${ytLink("уроков Ирины Богатырёвой")} (у гармоник 14, 17, 19 и других промежуточных его нет; × означает закрытую голосовую щель), мелкая номер гармоники, ниже ближайшая нота.`;
+      },
+      noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
+        const match = lessonNum
+          ? `ближайший обертон ${lessonNum} (гармоника ${harmonic})`
+          : `ближайшая гармоника ${harmonic} (в уроках не используется)`;
+        const diff = roundedCents === 0
+          ? "Нота совпадает с гармоникой"
+          : `Нота ${roundedCents > 0 ? "выше" : "ниже"} на ${formatCents(Math.abs(roundedCents))}`;
+        return `${noteName} · ${formatNumber(f, 2)} Гц · ${match}\n${diff}`;
+      },
+      harmonicInfo(harmonic, f, lessonNum, nearest) {
+        const head = harmonic === 1
+          ? "Основной тон (гармоника 1)"
+          : lessonNum
+            ? `Обертон ${lessonNum} (гармоника ${harmonic})`
+            : `Гармоника ${harmonic} (в уроках не используется)`;
+        return `${head} · ${formatNumber(f, 2)} Гц\nБлижайшая нота ${midiToName(nearest.m)} (${formatSignedCents(nearest.c)})`;
+      }
+    },
+    en: {
+      title: "Jaw Harp Keyboard",
+      notes: "Notes",
+      over: "Harmonics",
+      fund: "Fundamental:",
+      hz: "Hz",
+      play: "Play the fundamental",
+      nd: "No drone",
+      press: "Press a key",
+      nearest: "Nearest note: ",
+      centsUnit(a) {
+        return a === 1 ? "cent" : "cents";
+      },
+      h1() {
+        return `Major scale starting from the note of the 8th harmonic. The large number is the lesson number from ${ytLink("Irina Bogatyryova’s lessons")} (in Russian), the small one below it is the harmonic number:\n~ means “approximately”,\n? means a noticeable deviation (more than 25 cents),\n× above the number means a closed glottis.`;
+      },
+      h2() {
+        return `Harmonics 1–32 of the fundamental. Scroll the row with your finger in either direction: the fundamental (1) is on the left, harmonics 8–16 are shown by default. A thick line on the left marks the start of a new octave. The large number is the lesson number from ${ytLink("Irina Bogatyryova’s lessons")} (in Russian; harmonics 14, 17, 19 and other in-between ones have none; × means a closed glottis), the small one is the harmonic number, below it the nearest note.`;
+      },
+      noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
+        const match = lessonNum
+          ? `nearest harmonic ${harmonic} (lesson ${lessonNum})`
+          : `nearest harmonic ${harmonic} (not used in the lessons)`;
+        const diff = roundedCents === 0
+          ? "Note matches the harmonic"
+          : `Note is ${formatCents(Math.abs(roundedCents))} ${roundedCents > 0 ? "above" : "below"}`;
+        return `${noteName} · ${formatNumber(f, 2)} Hz · ${match}\n${diff}`;
+      },
+      harmonicInfo(harmonic, f, lessonNum, nearest) {
+        const head = harmonic === 1
+          ? "Fundamental (harmonic 1)"
+          : lessonNum
+            ? `Lesson ${lessonNum} (harmonic ${harmonic})`
+            : `Harmonic ${harmonic} (not used in the lessons)`;
+        return `${head} · ${formatNumber(f, 2)} Hz\nNearest note ${midiToName(nearest.m)} (${formatSignedCents(nearest.c)})`;
+      }
+    }
+  };
+
+  function t(key) {
+    return I18N[state.lang][key];
+  }
+
+  /* ---- Music math ---- */
+  function pitchClass(midi) {
+    return ((midi % 12) + 12) % 12;
+  }
+
+  function isBlackKey(midi) {
+    return BLACK_PITCH_CLASSES.has(pitchClass(midi));
+  }
+
+  function midiToName(midi) {
+    return NOTE_NAMES[pitchClass(midi)] + (Math.floor(midi / 12) - 1);
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function centsBetween(freq, refFreq) {
+    return 1200 * Math.log2(freq / refFreq);
+  }
+
+  function nearestNote(freq) {
+    const exactMidi = 69 + 12 * Math.log2(freq / 440);
+    const rounded = Math.round(exactMidi);
+    return { m: rounded, c: Math.round((exactMidi - rounded) * 100) };
+  }
+
+  function getLesson(harmonic) {
+    return LESSON_BY_HARMONIC[harmonic] || null;
+  }
+
+  /* ---- Web Audio synthesis & pointer input ---- */
+  let audioCtx = null;
+  let masterNode = null;
+  const activePointers = {};
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextCtor();
+      masterNode = audioCtx.createDynamicsCompressor();
+      masterNode.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  ["pointerup", "touchend", "click", "keydown"].forEach((evt) => {
+    document.addEventListener(evt, () => {
+      try {
+        ensureAudio();
+      } catch (_) {}
+    }, { passive: true });
+  });
+
+  /* Варган: бурдон на основной частоте + резонанс на нужной частоте */
+  function playJaw(targetFreq, opts) {
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const bandpass = audioCtx.createBiquadFilter();
+    const bandGain = audioCtx.createGain();
+    const lowpass = audioCtx.createBiquadFilter();
+    const droneGain = audioCtx.createGain();
+    const env = audioCtx.createGain();
+
+    osc.type = "sawtooth";
+    if (opts.glide) {
+      osc.frequency.setValueAtTime(state.fund * AUDIO.glideRatio, now);
+      osc.frequency.exponentialRampToValueAtTime(state.fund, now + AUDIO.glideSeconds);
+    } else {
+      osc.frequency.setValueAtTime(state.fund, now);
+    }
+
+    bandpass.type = "bandpass";
+    bandpass.frequency.value = targetFreq;
+    bandpass.Q.value = opts.q;
+    bandGain.gain.value = opts.gain;
+
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = AUDIO.droneCutoffHz;
+    droneGain.gain.value = AUDIO.droneGain;
+
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(0.5, now + AUDIO.attackSeconds);
+    env.gain.exponentialRampToValueAtTime(0.16, now + AUDIO.decaySeconds);
+
+    osc.connect(bandpass);
+    bandpass.connect(bandGain);
+    bandGain.connect(env);
+
+    osc.connect(lowpass);
+    lowpass.connect(droneGain);
+    droneGain.connect(env);
+
+    env.connect(masterNode);
+    osc.start(now);
+
+    return {
+      env,
+      rel: AUDIO.releaseSeconds,
+      stop(at) {
+        osc.stop(at);
+      }
+    };
+  }
+
+  /* Без бурдона: только нужная частота (плюс две слабые гармоники) */
+  function playTone(targetFreq) {
+    const now = audioCtx.currentTime;
+    const env = audioCtx.createGain();
+    const oscs = [];
+    const amps = [1, 0.35, 0.15];
+
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(0.35, now + AUDIO.attackSeconds);
+    env.gain.exponentialRampToValueAtTime(0.12, now + AUDIO.decaySeconds);
+
+    amps.forEach((amp, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = targetFreq * (i + 1);
+      gain.gain.value = amp * 0.6;
+      osc.connect(gain);
+      gain.connect(env);
+      osc.start(now);
+      oscs.push(osc);
+    });
+
+    env.connect(masterNode);
+    return {
+      env,
+      rel: AUDIO.releaseSeconds,
+      stop(at) {
+        oscs.forEach((osc) => osc.stop(at));
+      }
+    };
+  }
+
+  function playSound(targetFreq, isHarmonic) {
+    if (dom.nodrone.checked) {
+      return playTone(targetFreq);
+    }
+    return playJaw(targetFreq, isHarmonic ? AUDIO.harmonic : AUDIO.note);
+  }
+
+  function noteDown(pointerId, el, sound) {
+    if (activePointers[pointerId]) {
+      noteUp(pointerId);
+    }
+    activePointers[pointerId] = { sound, el };
+    el.classList.add("on");
+  }
+
+  function noteUp(pointerId) {
+    const active = activePointers[pointerId];
+    if (!active) return;
+    try {
+      const now = audioCtx.currentTime;
+      const g = active.sound.env.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(0, now + active.sound.rel);
+      active.sound.stop(now + active.sound.rel + 0.1);
+    } catch (_) {}
+    active.el.classList.remove("on");
+    delete activePointers[pointerId];
+  }
+
+  function bindKey(el, makeSound, delayTouch) {
+    const pending = {};
+
+    function startSound(pointerId) {
+      delete pending[pointerId];
+      let sound = null;
+      try {
+        sound = makeSound();
+      } catch (_) {}
+      if (sound) {
+        noteDown(pointerId, el, sound);
+      }
+      return sound;
+    }
+
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const id = e.pointerId;
+      try {
+        ensureAudio();
+      } catch (_) {}
+      if (delayTouch && e.pointerType !== "mouse") {
+        pending[id] = setTimeout(() => startSound(id), AUDIO.touchDelayMs);
+        return;
+      }
+      startSound(id);
+    });
+
+    ["pointerup", "pointercancel", "pointerleave"].forEach((evt) => {
+      el.addEventListener(evt, (e) => {
+        const id = e.pointerId;
+        if (pending[id] !== undefined) {
+          clearTimeout(pending[id]);
+          delete pending[id];
+          if (evt === "pointerup" && startSound(id)) {
+            setTimeout(() => noteUp(id), AUDIO.shortTapMs);
+          }
+          return;
+        }
+        noteUp(id);
+      });
+    });
+  }
+
+  /* ---- Notes mode (8th harmonic major scale) ---- */
+  function formatHarmonicTag(midi, harmonic) {
+    const absCents = Math.abs(centsBetween(midiToFreq(midi), harmonic * state.fund));
+    const prefix = absCents > 25 ? "" : absCents > 5 ? "~" : "";
+    const suffix = absCents > 25 ? "?" : "";
+    return prefix + harmonic + suffix;
+  }
+
+  function makeNoteHandler(midi) {
+    return () => {
+      const f = midiToFreq(midi);
+      let best = null;
+      for (let k = 8; k <= 16; k++) {
+        const c = centsBetween(f, k * state.fund);
+        if (!best || Math.abs(c) < Math.abs(best.c)) {
+          best = { n: k, c };
+        }
+      }
+      const roundedCents = Math.round(best.c);
+      dom.ninfo.textContent = I18N[state.lang].noteInfo(
+        midiToName(midi),
+        f,
+        best.n,
+        getLesson(best.n),
+        roundedCents
+      );
+      return playSound(f, false);
+    };
+  }
+
+  function buildNoteKeys(startMidi) {
+    const marks = {};
+    SCALE.forEach(([semitones, harmonic]) => {
+      marks[startMidi + semitones] = harmonic;
+    });
+
+    let whiteCount = 0;
+    for (let m = startMidi; m <= startMidi + 12; m++) {
+      if (!isBlackKey(m)) whiteCount++;
+    }
+
+    const lead = isBlackKey(startMidi) ? 0.35 : 0;
+    const trail = isBlackKey(startMidi + 12) ? 0.35 : 0;
+    const unit = 100 / (whiteCount + lead + trail);
+
+    const frag = document.createDocumentFragment();
+    let whiteIndex = 0;
+    for (let m = startMidi; m <= startMidi + 12; m++) {
+      const el = document.createElement("div");
+      if (isBlackKey(m)) {
+        el.className = "b";
+        el.style.left = `${(lead + whiteIndex - 0.3) * unit}%`;
+        el.style.width = `${0.6 * unit}%`;
+      } else {
+        el.className = "w";
+        el.style.left = `${(lead + whiteIndex) * unit}%`;
+        el.style.width = `${unit}%`;
+        whiteIndex++;
+      }
+
+      const harmonic = marks[m];
+      if (harmonic) {
+        const lessonNum = getLesson(harmonic);
+        el.classList.add("mk");
+        el.innerHTML =
+          (CLOSED_GLOTTIS_LESSONS.has(lessonNum) ? '<span class="x">×</span>' : "") +
+          `<i>${lessonNum}</i>` +
+          `<span class="h">${formatHarmonicTag(m, harmonic)}</span>` +
+          `<em>${midiToName(m)}</em>`;
+      } else {
+        el.innerHTML = `<em>${midiToName(m)}</em>`;
+      }
+
+      frag.appendChild(el);
+      bindKey(el, makeNoteHandler(m), false);
+    }
+
+    dom.kb.innerHTML = "";
+    dom.kb.appendChild(frag);
+  }
+
+  /* ---- Harmonics mode (1–32) ---- */
+  function buildHarmonicKeys() {
+    const frag = document.createDocumentFragment();
+    for (let n = 1; n <= HARMONICS_COUNT; n++) {
+      const el = document.createElement("div");
+      el.className = OCTAVE_HARMONICS.has(n) ? "o oc" : "o";
+
+      const lessonNum = getLesson(n);
+      const xClass = CLOSED_GLOTTIS_LESSONS.has(lessonNum) ? "x" : "x is-invis";
+      const bClass = lessonNum ? "" : ' class="is-invis"';
+      el.innerHTML =
+        `<span class="${xClass}">×</span>` +
+        `<b${bClass}>${lessonNum || "&nbsp;"}</b>` +
+        `<span class="h">${n}</span>` +
+        `<em></em>`;
+
+      harmonicKeys.push({ harmonic: n, el, noteEl: el.children[3] });
+      frag.appendChild(el);
+
+      bindKey(el, () => {
+        const f = n * state.fund;
+        dom.info.textContent = I18N[state.lang].harmonicInfo(
+          n,
+          f,
+          lessonNum,
+          nearestNote(f)
+        );
+        return playSound(f, true);
+      }, true);
+    }
+    dom.orow.appendChild(frag);
+  }
+
+  function refreshHarmonics() {
+    harmonicKeys.forEach(({ harmonic, noteEl }) => {
+      const nr = nearestNote(harmonic * state.fund);
+      noteEl.textContent = (Math.abs(nr.c) >= 25 ? "≈" : "") + midiToName(nr.m);
+    });
+  }
+
+  /* ---- Fundamental controls ---- */
+  function populateFundSelect() {
+    const frag = document.createDocumentFragment();
+    for (let m = FUND_MIN_MIDI; m <= FUND_MAX_MIDI; m++) {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = midiToName(m);
+      frag.appendChild(opt);
+    }
+    dom.fnote.appendChild(frag);
+  }
+
+  function renderFundDesc() {
+    const nr = nearestNote(state.fund);
+    dom.fdesc.textContent = `${t("nearest")}${midiToName(nr.m)} (${formatSignedCents(nr.c)})`;
+  }
+
+  function setFund(freq, source) {
+    state.fund = freq;
+    const nr = nearestNote(freq);
+    const clampedMidi = Math.min(FUND_MAX_MIDI, Math.max(FUND_MIN_MIDI, nr.m));
+    if (source !== "sel") dom.fnote.value = clampedMidi;
+    if (source !== "inp") dom.fund.value = Math.round(freq * 100) / 100;
+    renderFundDesc();
+    buildNoteKeys(clampedMidi + 36);
+    refreshHarmonics();
+  }
+
+  dom.fnote.onchange = () => setFund(midiToFreq(parseInt(dom.fnote.value, 10)), "sel");
+  dom.fund.oninput = () => {
+    const val = parseFloat(dom.fund.value);
+    if (val >= FUND_MIN_HZ && val <= FUND_MAX_HZ) {
+      setFund(val, "inp");
+    }
+  };
+  bindKey(dom.fbtn, () => playSound(state.fund, true), false);
+
+  /* ---- Mode & language switching ---- */
+  function updateHintVisibility() {
+    dom.h1.classList.toggle("is-invis", state.isHarmonicsMode);
+    dom.h2.classList.toggle("is-invis", !state.isHarmonicsMode);
+  }
+
+  function renderHintTexts() {
+    dom.h1.innerHTML = t("h1")();
+    dom.h2.innerHTML = t("h2")();
+    updateHintVisibility();
+  }
+
+  function setMode(isHarmonics) {
+    dom.mn.classList.toggle("sel", !isHarmonics);
+    dom.mo.classList.toggle("sel", isHarmonics);
+    dom.notes.classList.toggle("is-hidden", isHarmonics);
+    dom.over.classList.toggle("is-hidden", !isHarmonics);
+
+    if (isHarmonics) {
+      const row = dom.orow;
+      const key8 = harmonicKeys[7].el;
+      row.scrollLeft = key8.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+    }
+
+    state.isHarmonicsMode = isHarmonics;
+    updateHintVisibility();
+  }
+
+  function applyLang(lang, save) {
+    state.lang = lang;
+    document.documentElement.lang = lang;
+    document.title = t("title");
+
+    dom.ttl.textContent = t("title");
+    dom.mn.textContent = t("notes");
+    dom.mo.textContent = t("over");
+    dom.tFund.textContent = t("fund");
+    dom.tHz.textContent = t("hz");
+    dom.tNd.textContent = t("nd");
+    dom.fbtn.setAttribute("aria-label", t("play"));
+    dom.info.textContent = t("press");
+    dom.ninfo.textContent = t("press");
+    dom.lru.classList.toggle("sel", lang === "ru");
+    dom.len.classList.toggle("sel", lang === "en");
+
+    renderHintTexts();
+    renderFundDesc();
+
+    if (save) {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch (_) {}
+    }
+  }
+
+  dom.mn.onclick = () => setMode(false);
+  dom.mo.onclick = () => setMode(true);
+  dom.lru.onclick = () => applyLang("ru", true);
+  dom.len.onclick = () => applyLang("en", true);
+
+  function detectInitialLang() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(LANG_STORAGE_KEY);
+    } catch (_) {}
+    if (saved === "ru" || saved === "en") return saved;
+    return /^ru/i.test(navigator.language || "") ? "ru" : "en";
+  }
+
+  /* ---- Init ---- */
+  populateFundSelect();
+  buildHarmonicKeys();
+  applyLang(detectInitialLang(), false);
+  setFund(DEFAULT_FUND_HZ, "init");
+  setMode(false);
+})();
+</script>
+</body>
+</html>
