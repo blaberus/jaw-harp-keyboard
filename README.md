@@ -1,6 +1,6 @@
 # Jaw Harp Keyboard
 
-An interactive web app that shows how the harmonics of a jaw harp (Jew’s harp, mouth harp, khomus, vargan, vargāns, dambrelis, parmupill, doromb, drymba, Ozark harp, juice harp, morchang, murchunga, guimbarde, mungiga, trompe, isitolotolo, drumbľa, joodse, etc.) map to musical notes and frequencies, with synthesized drone and resonance audio.
+An interactive web app that shows how the harmonics of a jaw harp (Maultrommel, mouth harp, khomus, ooz komuz, Jew’s harp, vargan, vargāns, dambrelis, parmupill, doromb, drymba, Ozark harp, juice harp, đàn môi, morchang, murchunga, guimbarde, mungiga, trompe, isitolotolo, drumbľa, joodse, etc.) map to musical notes and frequencies, with synthesized drone and resonance audio.
 
 **Live demo:** https://blaberus.github.io/jaw-harp-keyboard/
 
