@@ -16,6 +16,8 @@
   --bk: #222;
   --bk-a: #4a6fd0;
   --bd: #999;
+  --key-sh: 0 5px 6px -2px rgba(0, 0, 0, 0.42);
+  --bkey-sh: 0 5px 6px -2px rgba(0, 0, 0, 0.55);
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -30,6 +32,7 @@
     --bk: #0c0c0e;
     --bk-a: #4a6fd0;
     --bd: #555;
+    --key-sh: 0 5px 8px -2px rgba(130, 165, 255, 0.7);
   }
 }
 :root[data-theme="dark"] {
@@ -41,6 +44,7 @@
   --bk: #0c0c0e;
   --bk-a: #4a6fd0;
   --bd: #555;
+  --key-sh: 0 5px 8px -2px rgba(130, 165, 255, 0.7);
 }
 
 /* ---- Base layout ---- */
@@ -53,7 +57,7 @@ html, body {
 body {
   padding: 16px;
   max-width: 500px;
-  margin: 0;
+  margin: 0 auto;
   box-sizing: border-box;
 }
 h1 {
@@ -203,6 +207,10 @@ h1 {
 .w.on {
   background: var(--wk-a);
 }
+.w.last {
+  z-index: 1;
+  box-shadow: var(--key-sh);
+}
 .b {
   height: 60%;
   background: var(--bk);
@@ -212,6 +220,9 @@ h1 {
 }
 .b.on {
   background: var(--bk-a);
+}
+.b.last {
+  box-shadow: var(--bkey-sh);
 }
 .w em, .b em {
   font-style: normal;
@@ -247,6 +258,8 @@ h1 {
   min-height: 180px;
   overflow-x: auto;
   overflow-y: hidden;
+  padding-bottom: 10px;
+  margin-bottom: -10px;
   touch-action: pan-x;
   overscroll-behavior-x: contain;
   user-select: none;
@@ -285,6 +298,9 @@ h1 {
 }
 .o.on {
   background: var(--wk-a);
+}
+.o.last {
+  box-shadow: var(--key-sh);
 }
 .o.oc {
   border-left: 3px solid var(--bk-a);
@@ -420,7 +436,9 @@ h1 {
   const state = {
     fund: DEFAULT_FUND_HZ,
     isHarmonicsMode: false,
-    lang: "ru"
+    lang: "ru",
+    lastNoteEl: null,
+    lastHarmonicEl: null
   };
 
   const harmonicKeys = [];
@@ -470,7 +488,7 @@ h1 {
         return `Мажорная гамма от ноты 8-й гармоники. Крупная цифра это номер обертона из ${ytLink("уроков Ирины Богатырёвой")},\nпод ней номер гармоники:\n~ означает «примерно»,\n? означает заметное расхождение (больше 25 центов),\n× над цифрой означает закрытую голосовую щель.`;
       },
       h2() {
-        return `Гармоники 1–32 основного тона. Ряд листается пальцем в обе стороны: слева основной тон (1), по умолчанию показаны 8–16. Жирная линия слева начинает новую октаву. Крупная цифра это номер обертона из ${ytLink("уроков Ирины Богатырёвой")} (у гармоник 14, 17, 19 и других промежуточных его нет; × означает закрытую голосовую щель), мелкая номер гармоники, ниже ближайшая нота.`;
+        return `Гармоники 1–32 основного тона. Ряд листается пальцем в обе стороны: слева основной тон (1), по умолчанию показаны 8–16.\nЖирная линия слева начинает новую октаву.\nКрупная цифра это номер обертона из ${ytLink("уроков Ирины Богатырёвой")} (у гармоник 14, 17, 19 и других промежуточных его нет),\nмелкая номер гармоники, ниже ближайшая нота:\n~ означает «примерно»,\n? означает заметное расхождение (больше 25 центов),\n× над цифрой означает закрытую голосовую щель.`;
       },
       noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
         const match = lessonNum
@@ -507,7 +525,7 @@ h1 {
         return `Major scale starting from the note of the 8th harmonic. The large number is the lesson number from ${ytLink("Irina Bogatyryova’s lessons")} (in Russian), the small one below it is the harmonic number:\n~ means “approximately”,\n? means a noticeable deviation (more than 25 cents),\n× above the number means a closed glottis.`;
       },
       h2() {
-        return `Harmonics 1–32 of the fundamental. Scroll the row with your finger in either direction: the fundamental (1) is on the left, harmonics 8–16 are shown by default. A thick line on the left marks the start of a new octave. The large number is the lesson number from ${ytLink("Irina Bogatyryova’s lessons")} (in Russian; harmonics 14, 17, 19 and other in-between ones have none; × means a closed glottis), the small one is the harmonic number, below it the nearest note.`;
+        return `Harmonics 1–32 of the fundamental. Scroll the row with your finger in either direction: the fundamental (1) is on the left, harmonics 8–16 are shown by default.\nA thick line on the left marks the start of a new octave.\nThe large number is the lesson number from ${ytLink("Irina Bogatyryova’s lessons")} (in Russian; harmonics 14, 17, 19 and other in-between ones have none),\nthe small one is the harmonic number, below it the nearest note:\n~ means “approximately”,\n? means a noticeable deviation (more than 25 cents),\n× above the number means a closed glottis.`;
       },
       noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
         const match = lessonNum
@@ -748,15 +766,37 @@ h1 {
   }
 
   /* ---- Notes mode (8th harmonic major scale) ---- */
-  function formatHarmonicTag(midi, harmonic) {
-    const absCents = Math.abs(centsBetween(midiToFreq(midi), harmonic * state.fund));
-    const prefix = absCents > 25 ? "" : absCents > 5 ? "~" : "";
-    const suffix = absCents > 25 ? "?" : "";
-    return prefix + harmonic + suffix;
+  function setLastKey(prop, el) {
+    if (state[prop]) {
+      state[prop].classList.remove("last");
+    }
+    state[prop] = el;
+    if (el) {
+      el.classList.add("last");
+    }
   }
 
-  function makeNoteHandler(midi) {
+  function clearSelection() {
+    setLastKey("lastNoteEl", null);
+    setLastKey("lastHarmonicEl", null);
+    dom.ninfo.textContent = t("press");
+    dom.info.textContent = t("press");
+  }
+
+  function formatApprox(label, absCents) {
+    const rounded = Math.round(absCents);
+    if (rounded > 25) return `${label}?`;
+    if (rounded > 5) return `~${label}`;
+    return String(label);
+  }
+
+  function formatHarmonicTag(midi, harmonic) {
+    return formatApprox(harmonic, Math.abs(centsBetween(midiToFreq(midi), harmonic * state.fund)));
+  }
+
+  function makeNoteHandler(midi, el) {
     return () => {
+      setLastKey("lastNoteEl", el);
       const f = midiToFreq(midi);
       let best = null;
       for (let k = 8; k <= 16; k++) {
@@ -821,7 +861,7 @@ h1 {
       }
 
       frag.appendChild(el);
-      bindKey(el, makeNoteHandler(m), false);
+      bindKey(el, makeNoteHandler(m, el), false);
     }
 
     dom.kb.innerHTML = "";
@@ -848,6 +888,7 @@ h1 {
       frag.appendChild(el);
 
       bindKey(el, () => {
+        setLastKey("lastHarmonicEl", el);
         const f = n * state.fund;
         dom.info.textContent = I18N[state.lang].harmonicInfo(
           n,
@@ -864,7 +905,7 @@ h1 {
   function refreshHarmonics() {
     harmonicKeys.forEach(({ harmonic, noteEl }) => {
       const nr = nearestNote(harmonic * state.fund);
-      noteEl.textContent = (Math.abs(nr.c) >= 25 ? "≈" : "") + midiToName(nr.m);
+      noteEl.textContent = formatApprox(midiToName(nr.m), Math.abs(nr.c));
     });
   }
 
@@ -894,6 +935,7 @@ h1 {
     renderFundDesc();
     buildNoteKeys(clampedMidi + 36);
     refreshHarmonics();
+    clearSelection();
   }
 
   dom.fnote.onchange = () => setFund(midiToFreq(parseInt(dom.fnote.value, 10)), "sel");
@@ -945,8 +987,7 @@ h1 {
     dom.tHz.textContent = t("hz");
     dom.tNd.textContent = t("nd");
     dom.fbtn.setAttribute("aria-label", t("play"));
-    dom.info.textContent = t("press");
-    dom.ninfo.textContent = t("press");
+    clearSelection();
     dom.lru.classList.toggle("sel", lang === "ru");
     dom.len.classList.toggle("sel", lang === "en");
 
