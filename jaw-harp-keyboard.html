@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Клавиатура варгана</title>
 <meta name="claude:search" content="A jaw harp (Jew’s harp, vargan) keyboard. It shows how the harmonics of a jaw harp correspond to notes and frequencies. Two modes: a major scale built from harmonics 8–16 and a scrollable row of harmonics 1–32 with lesson numbers. Press a key to hear a simulated jaw harp drone with a resonance. Russian and English.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1b1f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jaw Harp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <style>
 /* ---- Theme tokens & safe-area ---- */
 :root {
@@ -1224,6 +1234,17 @@ h1 {
   applyLang(detectInitialLang(), false);
   setFund(DEFAULT_FUND_HZ, "init");
   setMode(false);
+
+  if (
+    "serviceWorker" in navigator &&
+    (location.protocol === "https:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1")
+  ) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
 })();
 </script>
 </body>

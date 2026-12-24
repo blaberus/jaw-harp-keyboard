@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#262c3d"/>
+      <stop offset="55%" stop-color="#1d2029"/>
+      <stop offset="100%" stop-color="#17171b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="56%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#4a6fd0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4a6fd0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f7f3"/>
+      <stop offset="50%" stop-color="#dce2ee"/>
+      <stop offset="100%" stop-color="#aeb9cf"/>
+    </linearGradient>
+    <linearGradient id="reed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f5"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#b9c4da"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9db8f5"/>
+      <stop offset="100%" stop-color="#6c92f4"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#080b12" flood-opacity="0.52"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(246 254) scale(1.16) rotate(45) translate(-256 -256)">
+      <!-- Subtle harmonic resonance arcs flanking the upper decks -->
+      <g fill="none" stroke="url(#wave)" stroke-linecap="round">
+        <path d="M 196 146 A 64 64 0 0 0 196 226" stroke-width="8" stroke-opacity="0.88"/>
+        <path d="M 168 124 A 98 98 0 0 0 168 248" stroke-width="7" stroke-opacity="0.48"/>
+        <path d="M 316 146 A 64 64 0 0 1 316 226" stroke-width="8" stroke-opacity="0.88"/>
+        <path d="M 344 124 A 98 98 0 0 1 344 248" stroke-width="7" stroke-opacity="0.48"/>
+      </g>
+
+      <!-- Forged frame: horseshoe ring tapering into strictly parallel decks -->
+      <path d="M 229 130
+               L 229 264
+               C 229 295, 184 298, 184 342
+               C 184 390, 214 414, 256 414
+               C 298 414, 328 390, 328 342
+               C 328 298, 283 295, 283 264
+               L 283 130"
+            fill="none"
+            stroke="url(#metal)"
+            stroke-width="18"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+
+      <!-- Crisp inner sheen on frame -->
+      <path d="M 229 130
+               L 229 264
+               C 229 295, 184 298, 184 342
+               C 184 390, 214 414, 256 414
+               C 298 414, 328 390, 328 342
+               C 328 298, 283 295, 283 264
+               L 283 130"
+            fill="none"
+            stroke="#ffffff"
+            stroke-opacity="0.38"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+
+      <!-- Forged reed anchor collar wrapping the back of the ring -->
+      <rect x="245" y="399" width="22" height="28" rx="5" fill="#d8deeb" stroke="#6f7c96" stroke-opacity="0.35" stroke-width="2"/>
+
+      <!-- Centered reed running straight up between parallel decks, bending smoothly into plucking knee + continuous loop -->
+      <path d="M 256 408
+               L 256 98
+               Q 256 82, 272 82
+               L 302 82
+               A 10 10 0 1 1 292 92
+               C 292 86, 296 82, 302 82"
+            fill="none"
+            stroke="url(#reed)"
+            stroke-width="8.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

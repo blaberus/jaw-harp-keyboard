@@ -21,6 +21,7 @@ An interactive web app that shows how the harmonics of a jaw harp (Maultrommel, 
 - **Bilingual UI** — instant switch between English and Russian.
 - **Light & dark theme** — follows your system color scheme automatically.
 - **No dependencies or build step** — runs as a single self-contained HTML file (`jaw-harp-keyboard.html`).
+- **Installable PWA & offline support** — when opened over HTTPS (such as GitHub Pages), it can be installed as an app and used offline.
 
 ## Usage
 
@@ -30,6 +31,9 @@ Open the [live page](https://blaberus.github.io/jaw-harp-keyboard/) in any moder
 
 - `jaw-harp-keyboard.html` — the complete application (HTML, CSS, JS, and Web Audio synth).
 - `index.html` — redirect to `jaw-harp-keyboard.html` for GitHub Pages.
+- `manifest.webmanifest` — web app manifest for PWA installation.
+- `sw.js` — Service Worker for offline caching.
+- `icons/` — app icons (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`).
 - `LICENSE` — MIT License.
 
 ## License
