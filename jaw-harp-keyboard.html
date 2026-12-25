@@ -330,7 +330,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 0 0 8px;
+}
+.ex:last-child {
+  margin-bottom: 14px;
 }
 .ex-btn {
   width: 26px;
@@ -380,21 +383,79 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--bk-a);
   color: #fff;
-  font: normal 700 12px/22px system-ui, sans-serif;
+  font: normal 700 11px/20px system-ui, sans-serif;
 }
 .ex-h {
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
 }
 .ex-arr {
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  font-size: 20px;
   line-height: 1;
-  opacity: 0.75;
+  opacity: 0.85;
+}
+.ex-seq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  min-width: 0;
+}
+.ex-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ex-box {
+  margin: 0 0 14px;
+}
+.ex-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 2px 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ex-sum::-webkit-details-marker {
+  display: none;
+}
+.ex-chev {
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  transform: translateX(-1px) rotate(-45deg);
+  transition: transform 0.15s ease;
+  margin-left: 2px;
+  opacity: 0.8;
+}
+.ex-box[open] .ex-chev {
+  transform: translateY(-1.5px) rotate(45deg);
+}
+.ex-list {
+  margin-top: 10px;
+}
+.ex-list .ex:last-child {
+  margin-bottom: 0;
 }
 
 #hint {
@@ -440,18 +501,45 @@ h1 {
 <div id="notes">
   <div id="kb"></div>
   <div id="ninfo"></div>
-  <div class="ex" id="nex">
-    <button type="button" class="ex-btn ex-fwd" id="nex-fwd"></button>
-    <span class="ex-range"><span class="ex-badge">1</span><span class="ex-arr">→</span><span class="ex-badge">21</span></span>
-    <button type="button" class="ex-btn ex-bwd" id="nex-bwd"></button>
-  </div>
+  <details class="ex-box" id="nex-box">
+    <summary class="ex-sum"><span class="ex-chev" aria-hidden="true"></span><span id="t_ex"></span></summary>
+    <div class="ex-list">
+      <div class="ex" id="nex-triad">
+        <button type="button" class="ex-btn ex-fwd" id="nex-triad-fwd"></button>
+        <span class="ex-range"><span class="ex-badge">1</span><span class="ex-badge">3</span><span class="ex-badge">5</span></span>
+        <button type="button" class="ex-btn ex-bwd" id="nex-triad-bwd"></button>
+      </div>
+      <div class="ex" id="nex-pat0">
+        <button type="button" class="ex-btn ex-fwd" id="nex-pat0-fwd"></button>
+        <span class="ex-seq">
+          <span class="ex-grp">(<span class="ex-badge">1</span><span class="ex-badge">3</span>)×3</span>
+          <span class="ex-grp">(<span class="ex-badge">1</span><span class="ex-badge">2</span><span class="ex-badge">3</span>)×3</span>
+        </span>
+      </div>
+      <div class="ex" id="nex-pat1">
+        <button type="button" class="ex-btn ex-fwd" id="nex-pat1-fwd"></button>
+        <span class="ex-seq">
+          <span class="ex-grp">(<span class="ex-badge">1</span><span class="ex-badge">3</span><span class="ex-badge">5</span>)×2</span>
+          <span class="ex-grp">(<span class="ex-badge">1</span><span class="ex-badge">3</span>)×2</span>
+          <span class="ex-grp">(<span class="ex-badge">1</span><span class="ex-badge">3</span><span class="ex-badge">5</span>)×2</span>
+          <span class="ex-grp">(<span class="ex-badge">5</span><span class="ex-badge">3</span>)×2</span>
+          <span class="ex-grp">(<span class="ex-badge">3</span><span class="ex-badge">1</span>)×2</span>
+        </span>
+      </div>
+      <div class="ex" id="nex">
+        <button type="button" class="ex-btn ex-fwd" id="nex-fwd"></button>
+        <span class="ex-range"><span class="ex-badge">1</span><span class="ex-arr">⇆</span><span class="ex-badge">21</span></span>
+        <button type="button" class="ex-btn ex-bwd" id="nex-bwd"></button>
+      </div>
+    </div>
+  </details>
 </div>
 <div id="over" class="is-hidden">
   <div id="orow"></div>
   <div id="info"></div>
   <div class="ex" id="oex">
     <button type="button" class="ex-btn ex-fwd" id="oex-fwd"></button>
-    <span class="ex-range"><span class="ex-h">8</span><span class="ex-arr">→</span><span class="ex-h">16</span></span>
+    <span class="ex-range"><span class="ex-h">8</span><span class="ex-arr">⇆</span><span class="ex-h">16</span></span>
     <button type="button" class="ex-btn ex-bwd" id="oex-bwd"></button>
   </div>
 </div>
@@ -498,10 +586,24 @@ h1 {
   };
 
   const EXERCISE = {
-    stepMs: 600,
-    holdMs: 480,
-    lastHoldMs: 750
+    stepMs: 900,
+    holdMs: 750,
+    lastHoldMs: 1100,
+    groupPauseMs: 450
   };
+
+  const STEP123_PATTERN_GROUPS = [
+    [1, 3, 1, 3, 1, 3],
+    [1, 2, 3, 1, 2, 3, 1, 2, 3]
+  ];
+
+  const TRIAD_PATTERN_GROUPS = [
+    [1, 3, 5, 1, 3, 5],
+    [1, 3, 1, 3],
+    [1, 3, 5, 1, 3, 5],
+    [5, 3, 5, 3],
+    [3, 1, 3, 1]
+  ];
 
   /* ---- DOM references & state ---- */
   function byId(id) {
@@ -525,6 +627,12 @@ h1 {
     notes: byId("notes"),
     kb: byId("kb"),
     ninfo: byId("ninfo"),
+    nexBox: byId("nex-box"),
+    tEx: byId("t_ex"),
+    nexTriadFwd: byId("nex-triad-fwd"),
+    nexTriadBwd: byId("nex-triad-bwd"),
+    nexPat0Fwd: byId("nex-pat0-fwd"),
+    nexPat1Fwd: byId("nex-pat1-fwd"),
     nexFwd: byId("nex-fwd"),
     nexBwd: byId("nex-bwd"),
     over: byId("over"),
@@ -580,6 +688,11 @@ h1 {
       fund: "Основной тон:",
       hz: "Гц",
       play: "Проиграть основной тон",
+      exercises: "Упражнения",
+      exTriadUp: "Проиграть трезвучие вверх (ступени 1, 3, 5)",
+      exTriadDown: "Проиграть трезвучие вниз (ступени 5, 3, 1)",
+      exPat0: "Проиграть упражнение (13)×3 (123)×3",
+      exPat1: "Проиграть упражнение (135)×2 (13)×2 (135)×2 (53)×2 (31)×2",
       exNotesUp: "Проиграть гамму вверх (ступени 1 → 21)",
       exNotesDown: "Проиграть гамму вниз (ступени 21 → 1)",
       exOverUp: "Проиграть гармоники 8 → 16",
@@ -601,7 +714,7 @@ h1 {
       noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
         const match = lessonNum
           ? `ближайший обертон ${lessonNum} (гармоника ${harmonic})`
-          : `ближайшая гармоника ${harmonic} (в уроках не используется)`;
+          : `ближайшая гармоника ${harmonic} (в уроках нет)`;
         const diff = roundedCents === 0
           ? "Нота совпадает с гармоникой"
           : `Нота ${roundedCents > 0 ? "выше" : "ниже"} на ${formatCents(Math.abs(roundedCents))}`;
@@ -612,7 +725,7 @@ h1 {
           ? "Основной тон (гармоника 1)"
           : lessonNum
             ? `Обертон ${lessonNum} (гармоника ${harmonic})`
-            : `Гармоника ${harmonic} (в уроках не используется)`;
+            : `Гармоника ${harmonic} (в уроках нет)`;
         return `${head} · ${formatNumber(f, 2)} Гц\nБлижайшая нота ${midiToName(nearest.m)} (${formatSignedCents(nearest.c)})`;
       }
     },
@@ -623,6 +736,11 @@ h1 {
       fund: "Fundamental:",
       hz: "Hz",
       play: "Play the fundamental",
+      exercises: "Exercises",
+      exTriadUp: "Play triad up (lessons 1, 3, 5)",
+      exTriadDown: "Play triad down (lessons 5, 3, 1)",
+      exPat0: "Play exercise (13)×3 (123)×3",
+      exPat1: "Play exercise (135)×2 (13)×2 (135)×2 (53)×2 (31)×2",
       exNotesUp: "Play scale up (lessons 1 → 21)",
       exNotesDown: "Play scale down (lessons 21 → 1)",
       exOverUp: "Play harmonics 8 → 16",
@@ -642,7 +760,7 @@ h1 {
       noteInfo(noteName, f, harmonic, lessonNum, roundedCents) {
         const match = lessonNum
           ? `nearest harmonic ${harmonic} (lesson ${lessonNum})`
-          : `nearest harmonic ${harmonic} (not used in the lessons)`;
+          : `nearest harmonic ${harmonic} (not in lessons)`;
         const diff = roundedCents === 0
           ? "Note matches the harmonic"
           : `Note is ${formatCents(Math.abs(roundedCents))} ${roundedCents > 0 ? "above" : "below"}`;
@@ -653,7 +771,7 @@ h1 {
           ? "Fundamental (harmonic 1)"
           : lessonNum
             ? `Lesson ${lessonNum} (harmonic ${harmonic})`
-            : `Harmonic ${harmonic} (not used in the lessons)`;
+            : `Harmonic ${harmonic} (not in lessons)`;
         return `${head} · ${formatNumber(f, 2)} Hz\nNearest note ${midiToName(nearest.m)} (${formatSignedCents(nearest.c)})`;
       }
     }
@@ -906,7 +1024,7 @@ h1 {
       }, hold));
 
       if (!isLast) {
-        run.timers.push(setTimeout(() => playStep(index + 1), EXERCISE.stepMs));
+        run.timers.push(setTimeout(() => playStep(index + 1), EXERCISE.stepMs + (step.pauseAfterMs || 0)));
       }
     }
 
@@ -1051,7 +1169,7 @@ h1 {
           `<i>${lessonNum}</i>` +
           `<span class="h">${formatHarmonicTag(m, harmonic)}</span>` +
           `<em>${midiToName(m)}</em>`;
-        noteScaleSteps.push({ el, play: handler });
+        noteScaleSteps.push({ lesson: lessonNum, el, play: handler });
       } else {
         el.innerHTML = `<em>${midiToName(m)}</em>`;
       }
@@ -1192,6 +1310,11 @@ h1 {
     dom.tHz.textContent = t("hz");
     dom.tNd.textContent = t("nd");
     dom.fbtn.setAttribute("aria-label", t("play"));
+    dom.tEx.textContent = t("exercises");
+    dom.nexTriadFwd.setAttribute("aria-label", t("exTriadUp"));
+    dom.nexTriadBwd.setAttribute("aria-label", t("exTriadDown"));
+    dom.nexPat0Fwd.setAttribute("aria-label", t("exPat0"));
+    dom.nexPat1Fwd.setAttribute("aria-label", t("exPat1"));
     dom.nexFwd.setAttribute("aria-label", t("exNotesUp"));
     dom.nexBwd.setAttribute("aria-label", t("exNotesDown"));
     dom.oexFwd.setAttribute("aria-label", t("exOverUp"));
@@ -1214,10 +1337,38 @@ h1 {
   dom.mo.onclick = () => setMode(true);
   dom.lru.onclick = () => applyLang("ru", true);
   dom.len.onclick = () => applyLang("en", true);
+  function getNoteStepsByLessons(lessons) {
+    return lessons.map((n) => noteScaleSteps.find((s) => s.lesson === n)).filter(Boolean);
+  }
+
+  function getNoteStepsByGroups(groups) {
+    const steps = [];
+    groups.forEach((group, groupIndex) => {
+      const groupSteps = getNoteStepsByLessons(group);
+      groupSteps.forEach((step, stepIndex) => {
+        const pauseAfterMs =
+          stepIndex === groupSteps.length - 1 && groupIndex < groups.length - 1
+            ? EXERCISE.groupPauseMs
+            : 0;
+        steps.push(pauseAfterMs ? { ...step, pauseAfterMs } : step);
+      });
+    });
+    return steps;
+  }
+
+  dom.nexTriadFwd.onclick = () => startExercise(dom.nexTriadFwd, getNoteStepsByLessons([1, 3, 5]));
+  dom.nexTriadBwd.onclick = () => startExercise(dom.nexTriadBwd, getNoteStepsByLessons([5, 3, 1]));
+  dom.nexPat0Fwd.onclick = () => startExercise(dom.nexPat0Fwd, getNoteStepsByGroups(STEP123_PATTERN_GROUPS));
+  dom.nexPat1Fwd.onclick = () => startExercise(dom.nexPat1Fwd, getNoteStepsByGroups(TRIAD_PATTERN_GROUPS));
   dom.nexFwd.onclick = () => startExercise(dom.nexFwd, noteScaleSteps);
   dom.nexBwd.onclick = () => startExercise(dom.nexBwd, noteScaleSteps.slice().reverse());
   dom.oexFwd.onclick = () => startExercise(dom.oexFwd, harmonicKeys.slice(7, 16), scrollHarmonicsTo8);
   dom.oexBwd.onclick = () => startExercise(dom.oexBwd, harmonicKeys.slice(7, 16).reverse(), scrollHarmonicsTo8);
+  dom.nexBox.addEventListener("toggle", () => {
+    if (!dom.nexBox.open) {
+      stopExercise();
+    }
+  });
 
   function detectInitialLang() {
     let saved = null;
