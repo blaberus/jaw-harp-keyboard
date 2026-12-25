@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaw-harp-keyboard-v1";
+const CACHE_NAME = "jaw-harp-keyboard-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

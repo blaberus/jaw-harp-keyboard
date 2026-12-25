@@ -5,10 +5,11 @@
       <stop offset="55%" stop-color="#1d2029"/>
       <stop offset="100%" stop-color="#17171b"/>
     </linearGradient>
-    <radialGradient id="glow" cx="56%" cy="42%" r="55%">
-      <stop offset="0%" stop-color="#4a6fd0" stop-opacity="0.28"/>
+    <radialGradient id="glow" cx="56%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#4a6fd0" stop-opacity="0.30"/>
       <stop offset="100%" stop-color="#4a6fd0" stop-opacity="0"/>
     </radialGradient>
+
     <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#f8f7f3"/>
       <stop offset="50%" stop-color="#dce2ee"/>
@@ -23,68 +24,119 @@
       <stop offset="0%" stop-color="#9db8f5"/>
       <stop offset="100%" stop-color="#6c92f4"/>
     </linearGradient>
-    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#080b12" flood-opacity="0.52"/>
+
+    <filter id="harpShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0a0e18" flood-opacity="0.26"/>
     </filter>
+
+    <radialGradient id="broadHarpShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0b0f1a" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#0b0f1a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0b0f1a" stop-opacity="0"/>
+    </radialGradient>
+
+    <clipPath id="kbClip">
+      <rect x="0" y="342" width="512" height="170"/>
+    </clipPath>
+    <clipPath id="roundedClip">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
   </defs>
 
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <g clip-path="url(#roundedClip)">
+    <!-- Background -->
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
 
-  <g filter="url(#shadow)">
-    <g transform="translate(246 254) scale(1.16) rotate(45) translate(-256 -256)">
-      <!-- Subtle harmonic resonance arcs flanking the upper decks -->
-      <g fill="none" stroke="url(#wave)" stroke-linecap="round">
-        <path d="M 196 146 A 64 64 0 0 0 196 226" stroke-width="8" stroke-opacity="0.88"/>
-        <path d="M 168 124 A 98 98 0 0 0 168 248" stroke-width="7" stroke-opacity="0.48"/>
-        <path d="M 316 146 A 64 64 0 0 1 316 226" stroke-width="8" stroke-opacity="0.88"/>
-        <path d="M 344 124 A 98 98 0 0 1 344 248" stroke-width="7" stroke-opacity="0.48"/>
+    <!-- Flat, slender piano keyboard in lower third (y = 342..512) -->
+    <g>
+      <rect x="0" y="340" width="512" height="172" fill="#262b38"/>
+
+      <!-- 12 narrow white keys (C D E F G A B C D E F G), width 41.2, gap 1.6 -->
+      <g fill="#cfd5e0">
+        <rect x="0"     y="342" width="41.2" height="170"/>
+        <rect x="42.8"  y="342" width="41.2" height="170"/>
+        <rect x="85.6"  y="342" width="41.2" height="170"/>
+        <rect x="128.4" y="342" width="41.2" height="170"/>
+        <rect x="171.2" y="342" width="41.2" height="170"/>
+        <rect x="214"   y="342" width="41.2" height="170"/>
+        <rect x="256.8" y="342" width="41.2" height="170"/>
+        <rect x="299.6" y="342" width="41.2" height="170"/>
+        <rect x="342.4" y="342" width="41.2" height="170"/>
+        <rect x="385.2" y="342" width="41.2" height="170"/>
+        <rect x="428"   y="342" width="41.2" height="170"/>
+        <rect x="470.8" y="342" width="41.2" height="170"/>
       </g>
 
-      <!-- Forged frame: horseshoe ring tapering into strictly parallel decks -->
-      <path d="M 229 130
-               L 229 264
-               C 229 295, 184 298, 184 342
-               C 184 390, 214 414, 256 414
-               C 298 414, 328 390, 328 342
-               C 328 298, 283 295, 283 264
-               L 283 130"
-            fill="none"
-            stroke="url(#metal)"
-            stroke-width="18"
-            stroke-linecap="round"
-            stroke-linejoin="round"/>
+      <!-- 8 flat black keys (2 + 3 + 2 + 1), width 24, height 104 -->
+      <g fill="#1d212d">
+        <rect x="30"    y="342" width="24" height="104" rx="2.5"/>
+        <rect x="72.8"  y="342" width="24" height="104" rx="2.5"/>
+        <rect x="158.4" y="342" width="24" height="104" rx="2.5"/>
+        <rect x="201.2" y="342" width="24" height="104" rx="2.5"/>
+        <rect x="244"   y="342" width="24" height="104" rx="2.5"/>
+        <rect x="329.6" y="342" width="24" height="104" rx="2.5"/>
+        <rect x="372.4" y="342" width="24" height="104" rx="2.5"/>
+        <rect x="458"   y="342" width="24" height="104" rx="2.5"/>
+      </g>
+    </g>
 
-      <!-- Crisp inner sheen on frame -->
-      <path d="M 229 130
-               L 229 264
-               C 229 295, 184 298, 184 342
-               C 184 390, 214 414, 256 414
-               C 298 414, 328 390, 328 342
-               C 328 298, 283 295, 283 264
-               L 283 130"
-            fill="none"
-            stroke="#ffffff"
-            stroke-opacity="0.38"
-            stroke-width="3.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"/>
+    <!-- Light, broad diffuse shadow patch from the whole jaw harp onto the keyboard -->
+    <g clip-path="url(#kbClip)">
+      <ellipse cx="204" cy="382" rx="195" ry="102" fill="url(#broadHarpShadow)"/>
+    </g>
 
-      <!-- Forged reed anchor collar wrapping the back of the ring -->
-      <rect x="245" y="399" width="22" height="28" rx="5" fill="#d8deeb" stroke="#6f7c96" stroke-opacity="0.35" stroke-width="2"/>
+    <!-- Foreground jaw harp + resonance arcs -->
+    <g filter="url(#harpShadow)">
+      <g transform="translate(248 232) scale(1.12) rotate(45) translate(-256 -256)">
+        <g fill="none" stroke="url(#wave)" stroke-linecap="round">
+          <path d="M 196 146 A 64 64 0 0 0 196 226" stroke-width="8" stroke-opacity="0.88"/>
+          <path d="M 168 124 A 98 98 0 0 0 168 248" stroke-width="7" stroke-opacity="0.48"/>
+          <path d="M 316 146 A 64 64 0 0 1 316 226" stroke-width="8" stroke-opacity="0.88"/>
+          <path d="M 344 124 A 98 98 0 0 1 344 248" stroke-width="7" stroke-opacity="0.48"/>
+        </g>
 
-      <!-- Centered reed running straight up between parallel decks, bending smoothly into plucking knee + continuous loop -->
-      <path d="M 256 408
-               L 256 98
-               Q 256 82, 272 82
-               L 302 82
-               A 10 10 0 1 1 292 92
-               C 292 86, 296 82, 302 82"
-            fill="none"
-            stroke="url(#reed)"
-            stroke-width="8.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"/>
+        <path d="M 229 130
+                 L 229 264
+                 C 229 295, 184 298, 184 342
+                 C 184 390, 214 414, 256 414
+                 C 298 414, 328 390, 328 342
+                 C 328 298, 283 295, 283 264
+                 L 283 130"
+              fill="none"
+              stroke="url(#metal)"
+              stroke-width="18"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <path d="M 229 130
+                 L 229 264
+                 C 229 295, 184 298, 184 342
+                 C 184 390, 214 414, 256 414
+                 C 298 414, 328 390, 328 342
+                 C 328 298, 283 295, 283 264
+                 L 283 130"
+              fill="none"
+              stroke="#ffffff"
+              stroke-opacity="0.38"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+        <rect x="245" y="399" width="22" height="28" rx="5" fill="#d8deeb" stroke="#6f7c96" stroke-opacity="0.35" stroke-width="2"/>
+
+        <path d="M 256 408
+                 L 256 98
+                 Q 256 82, 272 82
+                 L 302 82
+                 A 10 10 0 1 1 292 92
+                 C 292 86, 296 82, 302 82"
+              fill="none"
+              stroke="url(#reed)"
+              stroke-width="8.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </g>
     </g>
   </g>
 </svg>
